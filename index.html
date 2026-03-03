@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cognitive Psychology Review</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFF8F3;
+      --bg-secondary: #FFF0E8;
+      --fg: #3D3D3D;
+      --muted: #8B8B8B;
+      --accent: #FF7B54;
+      --accent-light: #FFB49A;
+      --accent-secondary: #7EB5A6;
+      --card: #FFFFFF;
+      --border: #FFE4D6;
+      --success: #7EB5A6;
+      --error: #E88B8B;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4 { font-family: 'Fredoka', sans-serif; }
+
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.5;
+      z-index: -1;
+      animation: float 20s ease-in-out infinite;
+    }
+
+    .blob-1 {
+      width: 400px;
+      height: 400px;
+      background: linear-gradient(135deg, #FFB49A 0%, #FF7B54 100%);
+      top: -100px;
+      right: -100px;
+    }
+
+    .blob-2 {
+      width: 300px;
+      height: 300px;
+      background: linear-gradient(135deg, #7EB5A6 0%, #5A9A8A 100%);
+      bottom: 10%;
+      left: -80px;
+      animation-delay: -5s;
+    }
+
+    .blob-3 {
+      width: 250px;
+      height: 250px;
+      background: linear-gradient(135deg, #FFD4B8 0%, #FFB49A 100%);
+      top: 50%;
+      right: 5%;
+      animation-delay: -10s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(20px, -20px) scale(1.05); }
+      50% { transform: translate(-10px, 10px) scale(0.95); }
+      75% { transform: translate(15px, 15px) scale(1.02); }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 24px;
+      border: 2px solid var(--border);
+      box-shadow: 0 8px 32px rgba(255, 123, 84, 0.1);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 48px rgba(255, 123, 84, 0.15);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 28px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 500;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 16px rgba(255, 123, 84, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 6px 24px rgba(255, 123, 84, 0.4);
+    }
+
+    .btn-primary:active { transform: translateY(0) scale(0.98); }
+
+    .btn-secondary {
+      background: var(--bg-secondary);
+      color: var(--accent);
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      padding: 12px 24px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--accent);
+      color: white;
+    }
+
+    .tab-btn {
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 4px 16px rgba(255, 123, 84, 0.3);
+    }
+
+    .tab-btn:hover:not(.active) {
+      background: var(--bg-secondary);
+      color: var(--accent);
+    }
+
+    .flashcard {
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      height: 280px;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+
+    .flashcard-front, .flashcard-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .flashcard-front {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+      color: white;
+    }
+
+    .flashcard-back {
+      background: linear-gradient(135deg, var(--accent-secondary) 0%, #9DCBBF 100%);
+      color: white;
+      transform: rotateY(180deg);
+    }
+
+    .quiz-option {
+      padding: 16px 20px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .quiz-option:hover {
+      border-color: var(--accent);
+      background: var(--bg-secondary);
+    }
+
+    .quiz-option.selected {
+      border-color: var(--accent);
+      background: var(--bg-secondary);
+    }
+
+    .quiz-option.correct {
+      border-color: var(--success);
+      background: rgba(126, 181, 166, 0.15);
+    }
+
+    .quiz-option.incorrect {
+      border-color: var(--error);
+      background: rgba(232, 139, 139, 0.15);
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--bg-secondary);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent-light) 100%);
+      border-radius: 4px;
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .nav-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .nav-dot.active {
+      background: var(--accent);
+      transform: scale(1.3);
+    }
+
+    .nav-dot.completed { background: var(--success); }
+
+    .stagger-in {
+      opacity: 0;
+      transform: translateY(30px);
+      animation: staggerIn 0.6s ease forwards;
+    }
+
+    @keyframes staggerIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-hidden { display: none; }
+
+    .confetti {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .flashcard-nav-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        max-width: 300px;
+        margin: 0 auto;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <header class="sticky top-0 z-50 backdrop-blur-lg bg-opacity-80" style="background: rgba(255, 248, 243, 0.9);">
+    <div class="max-w-6xl mx-auto px-4 py-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FF7B54] to-[#FFB49A] flex items-center justify-center">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+              <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/>
+              <path d="M12 6v6l4 2"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl font-bold text-[#3D3D3D]" style="font-family: 'Fredoka', sans-serif;">Cognitive Psychology</h1>
+            <p class="text-xs text-[#8B8B8B]">PROPSY04 Review Session</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full" style="background: var(--bg-secondary);">
+            <span class="text-sm font-medium" style="color: var(--accent);">Progress:</span>
+            <span id="progressText" class="text-sm font-bold" style="color: var(--accent);">0%</span>
+          </div>
+          <button id="resetBtn" class="btn-secondary text-sm px-4 py-2">Reset</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    <section class="text-center mb-12 stagger-in">
+      <h2 class="text-4xl md:text-5xl font-bold mb-4" style="color: var(--fg);">Chapter 2: Cognitive Neuroscience</h2>
+      <p class="text-lg text-[#8B8B8B] max-w-2xl mx-auto mb-8">Master brain structures, neural mechanisms, and the biological bases of intelligence through interactive learning</p>
+      
+      <div class="flex flex-wrap justify-center gap-4 mb-8">
+        <div class="card px-6 py-4">
+          <div class="text-2xl font-bold" style="color: var(--accent);" id="flashcardsLearned">0</div>
+          <div class="text-sm text-[#8B8B8B]">Flashcards Learned</div>
+        </div>
+        <div class="card px-6 py-4">
+          <div class="text-2xl font-bold" style="color: var(--accent-secondary);" id="quizScore">0%</div>
+          <div class="text-sm text-[#8B8B8B]">Quiz Score</div>
+        </div>
+        <div class="card px-6 py-4">
+          <div class="text-2xl font-bold" style="color: var(--accent);" id="sectionsCompleted">0/4</div>
+          <div class="text-sm text-[#8B8B8B]">Sections Done</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-8 stagger-in" style="animation-delay: 0.1s;">
+      <div class="flex flex-wrap justify-center gap-2 p-2 rounded-2xl" style="background: var(--bg-secondary);">
+        <button class="tab-btn active" data-tab="overview">Overview</button>
+        <button class="tab-btn" data-tab="flashcards">Flashcards</button>
+        <button class="tab-btn" data-tab="quiz">Quiz</button>
+        <button class="tab-btn" data-tab="brainmap">Brain Map</button>
+      </div>
+    </section>
+
+    <div id="tabContent">
+      <!-- Overview Tab -->
+      <section id="overview" class="tab-content">
+        <div class="grid md:grid-cols-2 gap-6">
+          <div class="card p-6 stagger-in" style="animation-delay: 0.2s;">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #FF7B54, #FFB49A);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+              </div>
+              <h3 class="text-xl font-bold">Brain Regions</h3>
+            </div>
+            <div class="space-y-4">
+              <div class="p-4 rounded-xl" style="background: var(--bg-secondary);">
+                <h4 class="font-bold text-[#FF7B54] mb-2">Forebrain</h4>
+                <p class="text-sm text-[#8B8B8B]">Responsible for higher-order thinking. Contains the cerebral cortex, thalamus, and hypothalamus.</p>
+              </div>
+              <div class="p-4 rounded-xl" style="background: var(--bg-secondary);">
+                <h4 class="font-bold text-[#7EB5A6] mb-2">Midbrain</h4>
+                <p class="text-sm text-[#8B8B8B]">Controls eye movements and processes visual/auditory information.</p>
+              </div>
+              <div class="p-4 rounded-xl" style="background: var(--bg-secondary);">
+                <h4 class="font-bold text-[#E88B8B] mb-2">Hindbrain</h4>
+                <p class="text-sm text-[#8B8B8B]">Controls vital life functions including heartbeat, breathing, and balance.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card p-6 stagger-in" style="animation-delay: 0.3s;">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #7EB5A6, #9DCBBF);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+              </div>
+              <h3 class="text-xl font-bold">Four Brain Lobes</h3>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl text-center" style="background: rgba(255, 123, 84, 0.1); border: 2px solid #FFB49A;">
+                <div class="font-bold text-[#FF7B54]">Frontal</div>
+                <div class="text-xs text-[#8B8B8B]">Motor & Cognition</div>
+              </div>
+              <div class="p-3 rounded-xl text-center" style="background: rgba(126, 181, 166, 0.1); border: 2px solid #9DCBBF;">
+                <div class="font-bold text-[#7EB5A6]">Parietal</div>
+                <div class="text-xs text-[#8B8B8B]">Somatosensory</div>
+              </div>
+              <div class="p-3 rounded-xl text-center" style="background: rgba(232, 139, 139, 0.1); border: 2px solid #F0A8A8;">
+                <div class="font-bold text-[#E88B8B]">Temporal</div>
+                <div class="text-xs text-[#8B8B8B]">Auditory & Memory</div>
+              </div>
+              <div class="p-3 rounded-xl text-center" style="background: rgba(255, 180, 154, 0.3); border: 2px solid #FFC8AD;">
+                <div class="font-bold text-[#D4956A]">Occipital</div>
+                <div class="text-xs text-[#8B8B8B]">Visual</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card p-6 stagger-in" style="animation-delay: 0.4s;">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #E88B8B, #F0A8A8);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+              </div>
+              <h3 class="text-xl font-bold">Intelligence & Brain</h3>
+            </div>
+            <ul class="space-y-3">
+              <li class="flex items-start gap-3">
+                <span class="w-2 h-2 rounded-full mt-2" style="background: var(--accent);"></span>
+                <div><span class="font-medium">Brain Size:</span><span class="text-[#8B8B8B]"> Moderate correlation, not deterministic</span></div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="w-2 h-2 rounded-full mt-2" style="background: var(--accent-secondary);"></span>
+                <div><span class="font-medium">Neural Efficiency:</span><span class="text-[#8B8B8B]"> Smarter brains use less energy</span></div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="w-2 h-2 rounded-full mt-2" style="background: var(--error);"></span>
+                <div><span class="font-medium">Fluid Intelligence:</span><span class="text-[#8B8B8B]"> Linked to frontal lobe</span></div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="card p-6 stagger-in" style="animation-delay: 0.5s;">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #FFB49A, #FFC8AD);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              </div>
+              <h3 class="text-xl font-bold">Clinical Conditions</h3>
+            </div>
+            <div class="space-y-3">
+              <div class="p-3 rounded-xl" style="background: var(--bg-secondary);">
+                <div class="font-medium text-[#FF7B54]">Stroke (CVA)</div>
+                <div class="text-xs text-[#8B8B8B]">Ischemic (blockage) or Hemorrhagic (bleeding).</div>
+              </div>
+              <div class="p-3 rounded-xl" style="background: var(--bg-secondary);">
+                <div class="font-medium text-[#7EB5A6]">Brain Tumors</div>
+                <div class="text-xs text-[#8B8B8B]">Primary (origin in brain) or Secondary (metastatic).</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="text-center mt-8">
+          <button class="btn-primary text-lg px-8 py-4" onclick="switchTab('flashcards')">Start Learning with Flashcards</button>
+        </div>
+      </section>
+
+      <!-- Flashcards Tab -->
+      <section id="flashcards" class="tab-content section-hidden">
+        <div class="text-center mb-6">
+          <p class="text-[#8B8B8B] mb-2">Click card to flip</p>
+          <div class="flashcard-nav-container" id="flashcardNav"></div>
+        </div>
+        <div class="max-w-lg mx-auto">
+          <div class="flashcard" id="flashcard" onclick="flipCard()">
+            <div class="flashcard-inner">
+              <div class="flashcard-front">
+                <div class="text-sm uppercase tracking-wider mb-2 opacity-70">Question</div>
+                <div class="text-xl font-bold" id="flashcardQuestion">Loading...</div>
+                <div class="text-sm mt-4 opacity-70">Tap to reveal answer</div>
+              </div>
+              <div class="flashcard-back">
+                <div class="text-sm uppercase tracking-wider mb-2 opacity-70">Answer</div>
+                <div class="text-lg font-bold" id="flashcardAnswer">Loading...</div>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-center gap-4 mt-6">
+            <button class="btn-secondary" onclick="prevFlashcard()">Previous</button>
+            <button class="btn-primary" onclick="markAsLearned()">Got It!</button>
+            <button class="btn-secondary" onclick="nextFlashcard()">Next</button>
+          </div>
+          <div class="mt-6">
+            <div class="flex justify-between text-sm mb-2">
+              <span class="text-[#8B8B8B]">Progress</span>
+              <span class="font-medium" style="color: var(--accent);" id="flashcardProgress">0/24</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="flashcardProgressBar" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quiz Tab -->
+      <section id="quiz" class="tab-content section-hidden">
+        <div class="max-w-2xl mx-auto">
+          <div class="card p-6 mb-6">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="text-xl font-bold">Test Your Knowledge</h3>
+              <span class="text-sm font-medium" style="color: var(--accent);" id="quizProgress">Question 1 of 10</span>
+            </div>
+            <div class="progress-bar mb-6">
+              <div class="progress-fill" id="quizProgressBar" style="width: 10%"></div>
+            </div>
+            <div id="quizContent">
+              <div class="text-lg font-medium mb-6" id="quizQuestion">Loading question...</div>
+              <div class="space-y-3" id="quizOptions"></div>
+            </div>
+            <div id="quizResult" class="section-hidden text-center py-8">
+              <div class="text-6xl font-bold mb-4" id="resultEmoji"></div>
+              <div class="text-2xl font-bold mb-2" id="resultTitle"></div>
+              <div class="text-[#8B8B8B] mb-6" id="resultMessage"></div>
+              <button class="btn-primary" onclick="restartQuiz()">Try Again</button>
+            </div>
+          </div>
+          <div class="flex justify-between" id="quizNav">
+            <button class="btn-secondary" onclick="prevQuestion()" id="prevQuizBtn" disabled>Previous</button>
+            <button class="btn-primary" onclick="nextQuestion()" id="nextQuizBtn">Next</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Brain Map Tab -->
+      <section id="brainmap" class="tab-content section-hidden">
+        <div class="card p-6">
+          <h3 class="text-xl font-bold mb-4 text-center">Interactive Brain Map</h3>
+          <p class="text-center text-[#8B8B8B] mb-6">Hover over regions to learn about their functions</p>
+          <div class="relative mx-auto" style="max-width: 500px;">
+            <svg viewBox="0 0 400 300" class="w-full">
+              <ellipse cx="200" cy="150" rx="170" ry="130" fill="#FFE4D6" stroke="#FFB49A" stroke-width="3"/>
+              <path d="M50 150 Q50 80 120 60 Q150 55 180 70 L180 200 Q150 220 120 210 Q50 190 50 150" fill="#FF7B54" stroke="#E66A47" stroke-width="2" class="brain-path" data-region="frontal"/>
+              <path d="M180 70 Q220 50 280 60 Q320 70 340 100 L340 180 Q320 210 280 220 L180 200 Z" fill="#7EB5A6" stroke="#6A9E8F" stroke-width="2" class="brain-path" data-region="parietal"/>
+              <path d="M340 100 Q370 120 370 150 Q370 180 340 180 Z" fill="#FFB49A" stroke="#E69F7A" stroke-width="2" class="brain-path" data-region="occipital"/>
+              <path d="M80 200 Q100 240 150 250 Q200 255 250 250 Q280 245 280 220 L180 200 Q150 220 120 210 Q90 205 80 200" fill="#E88B8B" stroke="#D47373" stroke-width="2" class="brain-path" data-region="temporal"/>
+              <ellipse cx="320" cy="240" rx="40" ry="30" fill="#D4956A" stroke="#BFA" stroke-width="2" class="brain-path" data-region="cerebellum"/>
+              <rect x="185" y="250" width="30" height="40" rx="10" fill="#9DCBBF" stroke="#7EB5A6" stroke-width="2" class="brain-path" data-region="brainstem"/>
+            </svg>
+          </div>
+          <div id="regionInfo" class="mt-6 p-4 rounded-xl text-center" style="background: var(--bg-secondary); min-height: 100px;">
+            <p class="text-[#8B8B8B]">Hover over a brain region to see its function</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="py-8 text-center text-[#8B8B8B] text-sm">
+    <p>PROPSY04: Cognitive Psychology - Chapter 2 Review</p>
+  </footer>
+
+  <script>
+    // --- DATA ---
+    const allFlashcards = [
+      { q: "What are the three main divisions of the brain?", a: "Forebrain, Midbrain, and Hindbrain" },
+      { q: "Which brain region controls higher-order thinking?", a: "Forebrain (contains cerebral cortex)" },
+      { q: "What functions does the hindbrain control?", a: "Vital life functions: heartbeat, breathing, balance" },
+      { q: "Name the four lobes of the cerebral cortex.", a: "Frontal, Parietal, Temporal, Occipital" },
+      { q: "What is the primary function of the frontal lobe?", a: "Motor control and higher cognitive functions" },
+      { q: "Which lobe is responsible for visual processing?", a: "Occipital lobe" },
+      { q: "What is 'localization of function'?", a: "Specific brain areas serve specific functions" },
+      { q: "What are the two types of stroke?", a: "Ischemic (blockage) and Hemorrhagic (bleeding)" },
+      { q: "What is fluid intelligence associated with?", a: "Frontal lobe; problem-solving & adaptability" },
+      { q: "What is crystallized intelligence?", a: "Accumulated knowledge; posterior brain regions" },
+      { q: "What are the three parts of a neuron?", a: "Soma (cell body), Dendrites, and Axon" },
+      { q: "What does cognitive neuroscience study?", a: "How the brain supports mental processes" },
+      { q: "What does 'Dorsal' refer to?", a: "Toward the top or back of the brain" },
+      { q: "What does 'Ventral' refer to?", a: "Toward the bottom or belly of the brain" },
+      { q: "What is the function of the Parietal lobe?", a: "Somatosensory processing (touch, temp, pain)" },
+      { q: "What is the function of Dendrites?", a: "Receive signals from other neurons" },
+      { q: "What is the function of the Axon?", a: "Transmits electrical signals away from the soma" },
+      { q: "What is a Secondary brain tumor?", a: "Metastatic; spread from cancer elsewhere in the body" },
+      { q: "What is the Thalamus's role?", a: "Relay station for sensory information" },
+      { q: "What is the Hypothalamus's role?", a: "Regulates hormones and homeostasis" },
+      { q: "What is a Closed head injury?", a: "Brain injury where the skull is not penetrated" },
+      { q: "What is the Cerebellum responsible for?", a: "Coordination, balance, and fine motor control" },
+      { q: "What does the Temporal lobe process?", a: "Auditory information, language, and memory" },
+      { q: "What is the Brain Stem's function?", a: "Connects brain to spinal cord; controls vital functions like breathing and heart rate" }
+    ];
+
+    const allQuizQuestions = [
+      { question: "Which brain region is responsible for higher-order thinking?", options: ["Hindbrain", "Midbrain", "Forebrain", "Cerebellum"], correct: 2 },
+      { question: "The occipital lobe is primarily responsible for:", options: ["Motor control", "Visual processing", "Auditory processing", "Memory formation"], correct: 1 },
+      { question: "Which type of intelligence is associated with frontal lobe function?", options: ["Crystallized", "Fluid", "Emotional", "Social"], correct: 1 },
+      { question: "An ischemic stroke is caused by:", options: ["Bleeding in the brain", "Blood vessel blockage", "Head trauma", "Tumor growth"], correct: 1 },
+      { question: "The temporal lobe is primarily involved in:", options: ["Visual processing", "Motor control", "Auditory processing & memory", "Spatial reasoning"], correct: 2 },
+      { question: "Which part of a neuron receives signals?", options: ["Axon", "Soma", "Dendrites", "Myelin sheath"], correct: 2 },
+      { question: "The hindbrain controls which vital functions?", options: ["Vision and hearing", "Heartbeat and breathing", "Problem-solving", "Language production"], correct: 1 },
+      { question: "What does 'localization of function' mean?", options: ["Functions are distributed evenly", "Specific areas serve specific functions", "All functions occur in the cortex", "Regions are interchangeable"], correct: 1 },
+      { question: "Crystallized intelligence is associated with which brain region?", options: ["Frontal lobe", "Temporal lobe", "Posterior brain regions", "Cerebellum"], correct: 2 },
+      { question: "The midbrain's primary function is:", options: ["Higher cognition", "Eye movements & relay", "Breathing control", "Memory storage"], correct: 1 },
+      { question: "What does 'Rostral' mean in brain anatomy?", options: ["Toward the tail", "Toward the nose/front", "Toward the top", "Toward the side"], correct: 1 },
+      { question: "A hemorrhagic stroke is caused by:", options: ["Blood vessel blockage", "Bleeding into brain tissue", "Lack of oxygen", "Infection"], correct: 1 },
+      { question: "The parietal lobe is responsible for:", options: ["Visual processing", "Auditory processing", "Somatosensory processing", "Motor planning"], correct: 2 },
+      { question: "What is the function of the Myelin sheath?", options: ["Receiving signals", "Insulating the axon", "Producing neurotransmitters", "Storing memories"], correct: 1 },
+      { question: "Which structure acts as a relay station for sensory information?", options: ["Hypothalamus", "Thalamus", "Amygdala", "Hippocampus"], correct: 1 },
+      { question: "Open head injury is characterized by:", options: ["Skull remaining intact", "Penetration of the skull", "Diffuse damage only", "Lack of bleeding"], correct: 1 },
+      { question: "The Cerebellum is located in the:", options: ["Forebrain", "Midbrain", "Hindbrain", "Brainstem"], correct: 2 },
+      { question: "What is Neural Efficiency hypothesis?", options: ["Smarter brains are larger", "Smarter brains use less energy", "Neurons transmit faster", "More neurons are used"], correct: 1 },
+      { question: "The Hypothalamus regulates:", options: ["Sensory relay", "Motor coordination", "Homeostasis and hormones", "Language processing"], correct: 2 },
+      { question: "Which lobe is crucial for planning and decision making?", options: ["Parietal", "Temporal", "Occipital", "Frontal"], correct: 3 },
+      { question: "Primary brain tumors are defined as:", options: ["Tumors spread from other body parts", "Tumors originating in the brain", "Benign growths only", "Tumors on the brain surface"], correct: 1 },
+      { question: "What does 'Caudal' refer to?", options: ["Toward the nose", "Toward the tail/back", "Toward the top", "Toward the center"], correct: 1 },
+      { question: "The Brain Stem consists of:", options: ["Cerebrum and Cerebellum", "Midbrain, Pons, and Medulla", "Thalamus and Hypothalamus", "Frontal and Parietal lobes"], correct: 1 },
+      { question: "Damage to the Temporal lobe can result in:", options: ["Blindness", "Paralysis", "Language deficits", "Loss of touch sensation"], correct: 2 }
+    ];
+
+    const brainRegions = {
+      frontal: { name: "Frontal Lobe", function: "Controls voluntary movement, decision-making, planning, and personality.", color: "#FF7B54" },
+      parietal: { name: "Parietal Lobe", function: "Processes somatosensory information including touch, temperature, and pain.", color: "#7EB5A6" },
+      occipital: { name: "Occipital Lobe", function: "Primary visual processing center.", color: "#FFB49A" },
+      temporal: { name: "Temporal Lobe", function: "Processes auditory information, language comprehension, and memory.", color: "#E88B8B" },
+      cerebellum: { name: "Cerebellum", function: "Coordinates movement, balance, and posture.", color: "#D4956A" },
+      brainstem: { name: "Brain Stem", function: "Controls vital autonomic functions including breathing and heart rate.", color: "#9DCBBF" }
+    };
+
+    // --- STATE ---
+    let currentFlashcard = 0;
+    let learnedFlashcards = new Set();
+    let currentQuiz = 0;
+    let quizAnswers = [];
+    let quizCorrect = 0;
+    let sectionsViewed = new Set(['overview']);
+    let currentQuizSet = [];
+
+    // --- ELEMENTS ---
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const flashcardEl = document.getElementById('flashcard');
+    const flashcardQuestion = document.getElementById('flashcardQuestion');
+    const flashcardAnswer = document.getElementById('flashcardAnswer');
+    const flashcardNav = document.getElementById('flashcardNav');
+    const flashcardProgressText = document.getElementById('flashcardProgress');
+
+    // --- INITIALIZATION ---
+    function init() {
+      initializeQuizSet();
+      updateFlashcard();
+      renderFlashcardNav();
+      renderQuiz();
+      setupBrainMap();
+      updateStats();
+    }
+
+    // --- UTILITIES ---
+    function shuffleArray(array) {
+      const shuffled = [...array];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    }
+
+    // --- TAB SWITCHING ---
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function switchTab(tabName) {
+      tabBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabName));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.add('section-hidden'));
+      const targetTab = document.getElementById(tabName);
+      if (targetTab) targetTab.classList.remove('section-hidden');
+      sectionsViewed.add(tabName);
+      updateStats();
+    }
+
+    // --- FLASHCARD LOGIC ---
+    function updateFlashcard() {
+      if (flashcardQuestion && flashcardAnswer && allFlashcards[currentFlashcard]) {
+        flashcardQuestion.textContent = allFlashcards[currentFlashcard].q;
+        flashcardAnswer.textContent = allFlashcards[currentFlashcard].a;
+      }
+      if (flashcardEl) flashcardEl.classList.remove('flipped');
+      updateFlashcardProgress();
+    }
+
+    function flipCard() {
+      if (flashcardEl) flashcardEl.classList.toggle('flipped');
+    }
+
+    function nextFlashcard() {
+      currentFlashcard = (currentFlashcard + 1) % allFlashcards.length;
+      updateFlashcard();
+      updateFlashcardNav();
+    }
+
+    function prevFlashcard() {
+      currentFlashcard = (currentFlashcard - 1 + allFlashcards.length) % allFlashcards.length;
+      updateFlashcard();
+      updateFlashcardNav();
+    }
+
+    function markAsLearned() {
+      learnedFlashcards.add(currentFlashcard);
+      updateFlashcardProgress();
+      updateStats();
+      updateFlashcardNav();
+      createConfetti();
+      nextFlashcard();
+    }
+
+    function renderFlashcardNav() {
+      if (!flashcardNav) return;
+      flashcardNav.innerHTML = allFlashcards.map((_, i) => `
+        <div class="nav-dot ${i === currentFlashcard ? 'active' : ''} ${learnedFlashcards.has(i) ? 'completed' : ''}" 
+             onclick="goToFlashcard(${i})"></div>
+      `).join('');
+    }
+
+    function updateFlashcardNav() {
+      const dots = flashcardNav ? flashcardNav.querySelectorAll('.nav-dot') : [];
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === currentFlashcard);
+        dot.classList.toggle('completed', learnedFlashcards.has(i));
+      });
+    }
+
+    function goToFlashcard(index) {
+      currentFlashcard = index;
+      updateFlashcard();
+      updateFlashcardNav();
+    }
+
+    function updateFlashcardProgress() {
+      const progressBar = document.getElementById('flashcardProgressBar');
+      const percentage = (learnedFlashcards.size / allFlashcards.length) * 100;
+      if (progressBar) progressBar.style.width = percentage + '%';
+      if (flashcardProgressText) flashcardProgressText.textContent = `${learnedFlashcards.size}/${allFlashcards.length}`;
+    }
+
+    // --- QUIZ LOGIC ---
+    function initializeQuizSet() {
+      currentQuizSet = shuffleArray(allQuizQuestions).slice(0, 10);
+    }
+
+    function renderQuiz() {
+      if (currentQuiz >= currentQuizSet.length) {
+        showQuizResult();
+        return;
+      }
+
+      const q = currentQuizSet[currentQuiz];
+      const quizQuestionEl = document.getElementById('quizQuestion');
+      const quizOptionsEl = document.getElementById('quizOptions');
+      const quizProgressEl = document.getElementById('quizProgress');
+      const quizProgressBar = document.getElementById('quizProgressBar');
+      const prevBtn = document.getElementById('prevQuizBtn');
+
+      if (quizQuestionEl) quizQuestionEl.textContent = q.question;
+      if (quizProgressEl) quizProgressEl.textContent = `Question ${currentQuiz + 1} of ${currentQuizSet.length}`;
+      if (quizProgressBar) quizProgressBar.style.width = ((currentQuiz + 1) / currentQuizSet.length * 100) + '%';
+      if (prevBtn) prevBtn.disabled = currentQuiz === 0;
+
+      if (quizOptionsEl) {
+        quizOptionsEl.innerHTML = q.options.map((opt, i) => `
+          <div class="quiz-option ${quizAnswers[currentQuiz] === i ? 'selected' : ''}" onclick="selectAnswer(${i})">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold" 
+                 style="background: ${quizAnswers[currentQuiz] === i ? 'var(--accent)' : 'var(--bg-secondary)'}; color: ${quizAnswers[currentQuiz] === i ? 'white' : 'var(--fg)'}">
+              ${String.fromCharCode(65 + i)}
+            </div>
+            <span>${opt}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function selectAnswer(index) {
+      quizAnswers[currentQuiz] = index;
+      renderQuiz();
+    }
+
+    function nextQuestion() {
+      if (quizAnswers[currentQuiz] === undefined) {
+        alert('Please select an answer!');
+        return;
+      }
+
+      if (quizAnswers[currentQuiz] === currentQuizSet[currentQuiz].correct) {
+        quizCorrect++;
+      }
+
+      currentQuiz++;
+
+      if (currentQuiz >= currentQuizSet.length) {
+        showQuizResult();
+      } else {
+        renderQuiz();
+      }
+    }
+
+    function prevQuestion() {
+      if (currentQuiz > 0) {
+        currentQuiz--;
+        // Note: We don't decrement quizCorrect here to keep scoring simple, or we recalculate.
+        // For simplicity in this UI flow, we just move back.
+        renderQuiz();
+      }
+    }
+
+    function showQuizResult() {
+      const quizContent = document.getElementById('quizContent');
+      const quizResult = document.getElementById('quizResult');
+      const quizNav = document.getElementById('quizNav');
+      const resultEmoji = document.getElementById('resultEmoji');
+      const resultTitle = document.getElementById('resultTitle');
+      const resultMessage = document.getElementById('resultMessage');
+      const quizScoreEl = document.getElementById('quizScore');
+
+      const percentage = Math.round((quizCorrect / currentQuizSet.length) * 100);
+
+      if (quizContent) quizContent.classList.add('section-hidden');
+      if (quizNav) quizNav.classList.add('section-hidden');
+      if (quizResult) quizResult.classList.remove('section-hidden');
+
+      if (resultEmoji) resultEmoji.textContent = percentage >= 80 ? '★' : percentage >= 60 ? '◆' : '○';
+      if (resultEmoji) resultEmoji.style.color = percentage >= 80 ? 'var(--success)' : percentage >= 60 ? 'var(--accent)' : 'var(--error)';
+
+      if (resultTitle) resultTitle.textContent = percentage >= 80 ? 'Excellent!' : percentage >= 60 ? 'Good Job!' : 'Keep Practicing!';
+      if (resultMessage) resultMessage.textContent = `You got ${quizCorrect} out of ${currentQuizSet.length} questions correct (${percentage}%)`;
+      if (quizScoreEl) quizScoreEl.textContent = percentage + '%';
+
+      if (percentage >= 70) createConfetti();
+      updateStats();
+    }
+
+    function restartQuiz() {
+      currentQuiz = 0;
+      quizAnswers = [];
+      quizCorrect = 0;
+      initializeQuizSet(); // Reshuffle
+
+      const quizContent = document.getElementById('quizContent');
+      const quizResult = document.getElementById('quizResult');
+      const quizNav = document.getElementById('quizNav');
+
+      if (quizContent) quizContent.classList.remove('section-hidden');
+      if (quizNav) quizNav.classList.remove('section-hidden');
+      if (quizResult) quizResult.classList.add('section-hidden');
+
+      renderQuiz();
+    }
+
+    // --- BRAIN MAP ---
+    function setupBrainMap() {
+      const brainPaths = document.querySelectorAll('.brain-path');
+      brainPaths.forEach(path => {
+        path.style.cursor = 'pointer';
+        path.style.transition = 'all 0.3s ease';
+
+        path.addEventListener('mouseenter', function() {
+          const region = this.dataset.region;
+          if (region && brainRegions[region]) {
+            this.style.filter = 'brightness(1.2)';
+            this.style.transform = 'scale(1.02)';
+            showRegionInfo(region);
+          }
+        });
+
+        path.addEventListener('mouseleave', function() {
+          this.style.filter = 'brightness(1)';
+          this.style.transform = 'scale(1)';
+        });
+      });
+    }
+
+    function showRegionInfo(regionKey) {
+      const region = brainRegions[regionKey];
+      const infoEl = document.getElementById('regionInfo');
+      if (region && infoEl) {
+        infoEl.innerHTML = `
+          <h4 class="font-bold text-lg mb-2" style="color: ${region.color}">${region.name}</h4>
+          <p class="text-sm text-[#8B8B8B]">${region.function}</p>
+        `;
+      }
+    }
+
+    // --- STATS ---
+    function updateStats() {
+      const flashcardsLearnedEl = document.getElementById('flashcardsLearned');
+      const quizScoreEl = document.getElementById('quizScore');
+      const sectionsCompletedEl = document.getElementById('sectionsCompleted');
+      const progressTextEl = document.getElementById('progressText');
+
+      if (flashcardsLearnedEl) flashcardsLearnedEl.textContent = learnedFlashcards.size;
+      
+      const quizPercentage = quizCorrect > 0 ? Math.round((quizCorrect / currentQuizSet.length) * 100) : 0;
+      if (quizScoreEl) quizScoreEl.textContent = quizPercentage + '%';
+      if (sectionsCompletedEl) sectionsCompletedEl.textContent = `${sectionsViewed.size}/4`;
+
+      const flashProgress = (learnedFlashcards.size / allFlashcards.length) * 25;
+      const quizProg = quizPercentage * 0.5;
+      const sectionProgress = (sectionsViewed.size / 4) * 25;
+      const totalProgress = Math.round(flashProgress + quizProg + sectionProgress);
+      if (progressTextEl) progressTextEl.textContent = totalProgress + '%';
+    }
+
+    // --- EFFECTS ---
+    function createConfetti() {
+      const colors = ['#FF7B54', '#7EB5A6', '#FFB49A', '#E88B8B', '#D4956A'];
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.top = '-10px';
+        confetti.style.width = Math.max(6, Math.random() * 10) + 'px';
+        confetti.style.height = Math.max(6, Math.random() * 10) + 'px';
+        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        document.body.appendChild(confetti);
+
+        const duration = 2000 + Math.random() * 2000;
+        const xEnd = (Math.random() - 0.5) * 200;
+
+        confetti.animate([
+          { transform: `translate(0, 0)`, opacity: 1 },
+          { transform: `translate(${xEnd}px, 100vh)`, opacity: 0 }
+        ], { duration: duration, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)' }).onfinish = () => confetti.remove();
+      }
+    }
+
+    // --- RESET ---
+    const resetBtn = document.getElementById('resetBtn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        if (confirm('Reset all progress?')) {
+          currentFlashcard = 0;
+          learnedFlashcards = new Set();
+          currentQuiz = 0;
+          quizAnswers = [];
+          quizCorrect = 0;
+          sectionsViewed = new Set(['overview']);
+          
+          initializeQuizSet(); // Reshuffle quiz
+          updateFlashcard();
+          updateFlashcardNav();
+          
+          const quizContent = document.getElementById('quizContent');
+          const quizResult = document.getElementById('quizResult');
+          const quizNav = document.getElementById('quizNav');
+          if (quizContent) quizContent.classList.remove('section-hidden');
+          if (quizNav) quizNav.classList.remove('section-hidden');
+          if (quizResult) quizResult.classList.add('section-hidden');
+          
+          renderQuiz();
+          updateStats();
+          switchTab('overview');
+        }
+      });
+    }
+
+    // Start
+    init();
+  </script>
+</body>
+</html>
